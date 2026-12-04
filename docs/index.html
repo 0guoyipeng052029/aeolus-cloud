@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Aeolus助手">
+<meta name="theme-color" content="#FF6A00">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='40' fill='%23FF6A00'/%3E%3Ctext x='90' y='120' font-size='100' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EA%3C/text%3E%3C/svg%3E">
+<title>Aeolus 助手</title>
+<style>
+:root{
+  --acc:#FF6A00; --bg:#F4F6F9; --card:#fff; --txt:#1A2233; --dim:#8A94A6;
+  --line:#E8EDF3; --ok:#15803D; --warn:#B45309; --bad:#B42318;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{padding-top:calc(var(--safe-t) + 0px)}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,#FF7A1A,#FF5A00);
+  color:#fff;padding:calc(var(--safe-t) + 14px) 16px 14px;box-shadow:0 2px 12px rgba(255,106,0,.25)}
+header h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+header h1 .dot{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.9}
+header .sub{font-size:12px;opacity:.9;margin-top:3px}
+.wrap{padding:14px 14px calc(24px + var(--safe-b));max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;
+  box-shadow:0 1px 3px rgba(20,30,50,.04)}
+.ttl{font-size:14px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}
+.ttl .t{display:flex;align-items:center;gap:7px}
+.ttl .bar{width:3px;height:15px;background:var(--acc);border-radius:2px}
+.meta{font-size:11px;color:var(--dim);font-weight:400}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.sum .cell{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.sum .cell b{display:block;font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.sum .cell span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.sum .cell.ok b{color:var(--ok)} .sum .cell.bad b{color:var(--bad)} .sum .cell.acc b{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:11px;color:var(--dim);font-weight:600;background:#FAFBFD}
+th:first-child,td:first-child{text-align:left;padding-left:10px}
+tr:last-child td{border-bottom:none}
+td.name{font-weight:600}
+.st{font-size:11px;padding:2px 7px;border-radius:999px;display:inline-block}
+.st.ended{background:#E8F5E9;color:var(--ok)}
+.st.live{background:#FFF3E0;color:var(--acc);font-weight:700}
+.st.wait{background:#F1F4F9;color:var(--dim)}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;
+  font-weight:700;width:100%;cursor:pointer}
+.btn:active{opacity:.85}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.hint{font-size:12px;color:var(--dim);text-align:center;padding:8px 4px;line-height:1.7}
+.err{background:#FEF2F2;border:1px solid #FECACA;color:var(--bad);border-radius:10px;padding:12px;font-size:13px}
+.spin{text-align:center;padding:40px 10px;color:var(--dim)}
+.spin .s{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--acc);
+  border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:#FFF3E0;color:var(--acc);font-weight:600}
+.tip{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>Aeolus 助手</h1>
+  <div class="sub">质量监控 · 准时分布</div>
+</header>
+<div class="wrap">
+  <div id="app">
+    <div class="spin"><div class="s"></div>正在加载看板数据…</div>
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n||0).toLocaleString('zh-CN');
+
+// 解密口令：优先从链接 #k= 读取（扫码 / 书签带入），之后存在本机，不再需要
+const PK = 'aeolus_pk';
+const PASS = (function(){
+  const m = location.hash.match(/#k=([A-Za-z0-9_-]{8,})/);
+  if (m) {
+    try { localStorage.setItem(PK, m[1]); } catch(e){}
+    history.replaceState(null, '', location.pathname + location.search);
+    return m[1];
+  }
+  try { return localStorage.getItem(PK) || ''; } catch(e){ return ''; }
+})();
+
+async function decrypt(buf, pass){
+  const salt = new Uint8Array(buf, 0, 16);
+  const iv   = new Uint8Array(buf, 16, 12);
+  const ct   = new Uint8Array(buf, 28);
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass),
+                'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:150000, hash:'SHA-256'},
+    km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+  return new TextDecoder().decode(plain);
+}
+
+function ageText(ts){
+  const m = String(ts||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  if(!m) return '';
+  const d = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]);
+  const mins = Math.round((Date.now() - d.getTime())/60000);
+  if (isNaN(mins) || mins < 0) return '';
+  if (mins < 1) return '刚刚';
+  if (mins < 60) return mins + ' 分钟前';
+  return Math.floor(mins/60) + ' 小时 ' + (mins%60) + ' 分钟前';
+}
+
+async function load(manual){
+  const app = $('#app');
+  app.innerHTML = '<div class="spin"><div class="s"></div>正在加载看板数据…</div>';
+  if (!PASS) {
+    app.innerHTML = '<div class="card"><div class="err"><b>缺少访问钥匙</b><br>这个页面需要用专属链接打开。</div>'+
+      '<div class="tip">请扫描维护者给你的二维码，或在链接末尾带上 <b>#k=</b> 开头的口令。</div></div>';
+    return;
+  }
+  if (!window.crypto || !crypto.subtle) {
+    app.innerHTML = '<div class="card"><div class="err"><b>浏览器不支持解密</b><br>请用 Safari 或 Chrome 打开（需要 HTTPS）。</div></div>';
+    return;
+  }
+  try{
+    const r = await fetch('./data.enc?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) throw new Error('数据文件读取失败（HTTP ' + r.status + '）');
+    const buf = await r.arrayBuffer();
+    let text;
+    try{ text = await decrypt(buf, PASS); }
+    catch(e){ throw new Error('解密失败：访问钥匙不正确'); }
+    const d = JSON.parse(text);
+    if(!d || !d.periods || !d.periods.length) throw new Error('数据为空');
+    render(d);
+  }catch(e){
+    app.innerHTML = '<div class="card"><div class="err"><b>加载失败</b><br>'+esc(e.message)+'</div>'+
+      '<div class="tip">数据每 15 分钟自动更新一次。<br>如果持续失败，可能是云端任务中断，请联系维护者。</div>'+
+      '<div style="margin-top:14px"><button class="btn" onclick="load(true)">重试</button></div></div>';
+  }
+}
+
+function render(b){
+  const T = b.total || {};
+  const reach = (T.sch && T.ok != null) ? (T.ok/T.sch*100).toFixed(1) : 0;
+  const attRate = T.sch ? (T.att/T.sch*100).toFixed(1) : 0;
+  const ps = b.periods || [];
+  let rows = '';
+  for(const p of ps){
+    const st = p.state==='ended'?'已结束':p.state==='live'?'进行中':'未开始';
+    const stc = p.state||'wait';
+    rows += '<tr>'+
+      '<td class="name">'+esc(p.name)+'</td>'+
+      '<td>'+fmt(p.sch)+'</td>'+
+      '<td>'+fmt(p.att)+'</td>'+
+      '<td style="color:'+(p.fail>0?'var(--bad)':'var(--ok)')+';font-weight:600">'+fmt(p.fail)+'</td>'+
+      '<td>'+fmt(p.orders)+'</td>'+
+      '<td><span class="st '+stc+'">'+st+'</span></td>'+
+    '</tr>';
+  }
+  const ts = b.ts || '';
+  const age = ageText(ts);
+  $('#app').innerHTML =
+    '<div class="card">'+
+      '<div class="ttl"><div class="t"><span class="bar"></span>全天概览</div>'+
+        '<span class="meta">'+esc(ts)+(age?' · '+esc(age):'')+'</span></div>'+
+      '<div class="sum">'+
+        '<div class="cell acc"><b>'+fmt(T.sch)+'</b><span>应排</span></div>'+
+        '<div class="cell"><b>'+fmt(T.att)+'</b><span>到岗</span></div>'+
+        '<div class="cell ok"><b>'+fmt(T.ok)+'</b><span>达标</span></div>'+
+        '<div class="cell bad"><b>'+fmt(T.fail)+'</b><span>缺勤</span></div>'+
+      '</div>'+
+      '<div class="tip">到岗率 '+attRate+'%　·　达标率 '+reach+'%</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="ttl"><div class="t"><span class="bar"></span>分时段明细</div><span class="pill">'+ps.length+' 个时段</span></div>'+
+      '<div style="overflow-x:auto"><table>'+
+        '<thead><tr><th>时段</th><th>应排</th><th>到岗</th><th>缺勤</th><th>单量</th><th>状态</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody>'+
+      '</table></div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="row"><button class="btn" onclick="load(true)">刷新</button></div>'+
+      '<div class="hint">数据每 15 分钟由云端自动更新<br>本次数据：'+esc(ts)+'</div>'+
+    '</div>';
+}
+
+load();
+setInterval(()=>load(false), 300000);
+</script>
+</body>
+</html>

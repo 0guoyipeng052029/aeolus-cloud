@@ -1,0 +1,6 @@
+# 注意：backend/core/*.pyc 是计算引擎本体，必须保留，不要在此忽略 *.pyc
+__pycache__/
+**/__pycache__/
+.venv/
+.DS_Store
+*.log
