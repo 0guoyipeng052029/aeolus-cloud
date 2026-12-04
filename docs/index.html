@@ -61,6 +61,8 @@ td.name{font-weight:600}
 @keyframes sp{to{transform:rotate(360deg)}}
 .pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:#FFF3E0;color:var(--acc);font-weight:600}
 .tip{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
+.stale{background:#FFF7ED;border:1px solid #FED7AA;color:#B45309;border-radius:10px;
+  padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -103,11 +105,15 @@ async function decrypt(buf, pass){
   return new TextDecoder().decode(plain);
 }
 
-function ageText(ts){
+function ageMinutes(ts){
   const m = String(ts||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-  if(!m) return '';
+  if(!m) return -1;
   const d = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]);
-  const mins = Math.round((Date.now() - d.getTime())/60000);
+  return Math.round((Date.now() - d.getTime())/60000);
+}
+
+function ageText(ts){
+  const mins = ageMinutes(ts);
   if (isNaN(mins) || mins < 0) return '';
   if (mins < 1) return '刚刚';
   if (mins < 60) return mins + ' 分钟前';
@@ -163,7 +169,12 @@ function render(b){
   }
   const ts = b.ts || '';
   const age = ageText(ts);
+  const mins = ageMinutes(ts);
+  const staleBar = (mins > 45)
+    ? '<div class="stale">数据已 ' + mins + ' 分钟未更新。云端任务可能中断，通常是登录态过期，需要重新配置。</div>'
+    : '';
   $('#app').innerHTML =
+    staleBar +
     '<div class="card">'+
       '<div class="ttl"><div class="t"><span class="bar"></span>全天概览</div>'+
         '<span class="meta">'+esc(ts)+(age?' · '+esc(age):'')+'</span></div>'+
