@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Aeolus助手">
+<meta name="theme-color" content="#FF6A00">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='40' fill='%23FF6A00'/%3E%3Ctext x='90' y='120' font-size='100' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EA%3C/text%3E%3C/svg%3E">
+<title>Aeolus 助手</title>
+<style>
+:root{
+  --acc:#FF6A00; --bg:#F4F6F9; --card:#fff; --txt:#1A2233; --dim:#8A94A6;
+  --line:#E8EDF3; --ok:#15803D; --warn:#B45309; --bad:#B42318; --blue:#1E40AF;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{padding-top:calc(var(--safe-t) + 0px)}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,#FF7A1A,#FF5A00);
+  color:#fff;padding:calc(var(--safe-t) + 14px) 16px 14px;box-shadow:0 2px 12px rgba(255,106,0,.25)}
+header h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+header h1 .dot{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.9}
+header .sub{font-size:12px;opacity:.9;margin-top:3px}
+.wrap{padding:14px 14px calc(24px + var(--safe-b));max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;
+  box-shadow:0 1px 3px rgba(20,30,50,.04)}
+.ttl{font-size:14px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}
+.ttl .t{display:flex;align-items:center;gap:7px}
+.ttl .bar{width:3px;height:15px;background:var(--acc);border-radius:2px}
+.meta{font-size:11px;color:var(--dim);font-weight:400}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.sum .cell{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.sum .cell b{display:block;font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.sum .cell span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.sum .cell.ok b{color:var(--ok)} .sum .cell.bad b{color:var(--bad)} .sum .cell.acc b{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:11px;color:var(--dim);font-weight:600;background:#FAFBFD}
+th:first-child,td:first-child{text-align:left;padding-left:10px}
+tr:last-child td{border-bottom:none}
+td.name{font-weight:600}
+.st{font-size:11px;padding:2px 7px;border-radius:999px;display:inline-block}
+.st.ended{background:#E8F5E9;color:var(--ok)}
+.st.live{background:#FFF3E0;color:var(--acc);font-weight:700}
+.st.wait{background:#F1F4F9;color:var(--dim)}
+.bar-wrap{height:6px;background:#EEF1F5;border-radius:4px;overflow:hidden;margin-top:5px;width:90px}
+.bar-in{height:100%;border-radius:4px;transition:width .4s}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;
+  font-weight:700;width:100%;cursor:pointer}
+.btn:active{opacity:.85}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.hint{font-size:12px;color:var(--dim);text-align:center;padding:8px 4px}
+.err{background:#FEF2F2;border:1px solid #FECACA;color:var(--bad);border-radius:10px;padding:12px;font-size:13px}
+.spin{text-align:center;padding:40px 10px;color:var(--dim)}
+.spin .s{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--acc);
+  border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:#FFF3E0;color:var(--acc);font-weight:600}
+.tip{font-size:12px;color:var(--dim);line-height:1.7;margin-top:10px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#F4F6F9;border:1px solid var(--line);
+  border-radius:6px;padding:2px 6px;font-size:12px;word-break:break-all}
+.cfgbtn{position:absolute;right:14px;top:calc(var(--safe-t) + 14px);background:rgba(255,255,255,.18);
+  color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:5px 11px;font-size:12px;font-weight:600}
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + var(--safe-b));
+  box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+.sheet textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;
+  font-family:ui-monospace,Menlo,monospace;resize:vertical;color:var(--txt);background:#FAFBFD}
+.linkbtn{background:none;border:none;color:var(--dim);font-size:12px;text-decoration:underline;width:100%;margin-top:12px;padding:8px}
+.cfgtip{font-size:12px;color:var(--dim);line-height:1.7;margin:0 0 12px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>Aeolus 助手</h1>
+  <div class="sub">质量监控 · 准时分布</div>
+  <button class="cfgbtn" onclick="openCfg()">设置</button>
+</header>
+<div class="wrap">
+  <div id="app">
+    <div class="spin"><div class="s"></div>正在加载看板数据…</div>
+  </div>
+</div>
+<div id="cfg" class="mask" style="display:none" onclick="if(event.target===this)closeCfg()">
+  <div class="sheet">
+    <div class="ttl"><div class="t"><span class="bar"></span>配置登录态</div></div>
+    <p class="cfgtip">Cookie 仅保存在本机浏览器，不会上传或存储到服务器。过期后重新粘贴一次即可，无需改动云端配置。</p>
+    <textarea id="ck" placeholder="粘贴 Cookie 字符串…"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="saveCfg()">保存并刷新</button>
+      <button class="btn ghost" onclick="closeCfg()">取消</button>
+    </div>
+    <button class="linkbtn" onclick="clearCfg()">清除本机登录态</button>
+    <p class="cfgtip" style="margin-top:14px">获取方式：电脑版 Aeolus 助手处于已登录状态时，用浏览器打开
+      <span class="code">http://127.0.0.1:16888/__export_cookie</span>，复制页面里的全部内容粘贴到上方。</p>
+  </div>
+</div>
+<script>
+const API = '';  // 同源：与后端一起部署；若前端单独部署，填后端完整地址
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n||0).toLocaleString('zh-CN');
+
+// 登录态：只存本机浏览器，随请求头送给后端，服务器不落盘、不写环境变量
+const CK_KEY = 'aeolus_ck';
+const getCK = () => localStorage.getItem(CK_KEY) || '';
+const hdr = () => { const c = getCK(); return c ? {'X-Aeolus-Cookie': c} : {}; };
+
+// 支持通过链接 #ck=<base64> 一键导入（电脑端可生成二维码给手机扫）
+(function(){
+  const m = location.hash.match(/^#ck=([A-Za-z0-9+\/=_-]+)$/);
+  if(!m) return;
+  try{
+    const s = m[1].replace(/-/g,'+').replace(/_/g,'/');
+    const bin = atob(s);
+    const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+    const ck = new TextDecoder().decode(bytes).trim();
+    if(ck) localStorage.setItem(CK_KEY, ck);
+    history.replaceState(null, '', location.pathname);
+  }catch(e){}
+})();
+
+function openCfg(){ $('#ck').value = getCK(); $('#cfg').style.display = 'flex'; }
+function closeCfg(){ $('#cfg').style.display = 'none'; }
+function saveCfg(){
+  const v = $('#ck').value.trim();
+  if(!v){ alert('请先粘贴 Cookie'); return; }
+  localStorage.setItem(CK_KEY, v);
+  closeCfg(); load(true);
+}
+function clearCfg(){ localStorage.removeItem(CK_KEY); $('#ck').value = ''; closeCfg(); load(true); }
+
+async function load(force){
+  const app = $('#app');
+  app.innerHTML = '<div class="spin"><div class="s"></div>正在加载看板数据…</div>';
+  try{
+    if(force){ try{ await fetch(API+'/api/clear-cache', {method:'POST', headers:hdr()}); }catch(e){} }
+    const r = await fetch(API + '/api/board' + (force?'?t='+Date.now():''),
+                          {cache:'no-store', headers:hdr()});
+    const j = await r.json();
+    if(!j.ok){ throw new Error(j.err || '后端未配置登录态'); }
+    const d = j.data || {};
+    const b = d.board6 || d;
+    if(!b || !b.periods || !b.periods.length) throw new Error('看板数据为空');
+    render(b, d);
+  }catch(e){
+    const needCfg = !getCK() || /登录态|Cookie|503|过期/i.test(e.message);
+    app.innerHTML = '<div class="card"><div class="err"><b>加载失败</b><br>'+esc(e.message)+'</div>'+
+      '<div class="tip">若提示登录态或 Cookie 已过期，重新配置一次即可。<br>数据由云端实时计算，与电脑版口径一致。</div>'+
+      '<div style="margin-top:14px">'+
+        (needCfg ? '<button class="btn" onclick="openCfg()">配置登录态</button>'
+                 : '<button class="btn" onclick="load(true)">重试</button>')+
+      '</div></div>';
+  }
+}
+
+function render(b, d){
+  const T = b.total || {};
+  // 引擎 total.reach 是达成率占位(0)，页面展示用「达标 / 应排」的实际比例
+  const reach = (T.sch && T.ok != null) ? (T.ok/T.sch*100).toFixed(1) : (T.reach || 0);
+  const ps = b.periods || [];
+  let rows = '';
+  for(const p of ps){
+    const st = p.state==='ended'?'已结束':p.state==='live'?'进行中':'未开始';
+    const stc = p.state||'wait';
+    rows += '<tr>'+
+      '<td class="name">'+esc(p.name)+'</td>'+
+      '<td>'+fmt(p.sch)+'</td>'+
+      '<td>'+fmt(p.att)+'</td>'+
+      '<td style="color:'+(p.fail>0?'var(--bad)':'var(--ok)')+';font-weight:600">'+fmt(p.fail)+'</td>'+
+      '<td>'+fmt(p.orders)+'</td>'+
+      '<td><span class="st '+stc+'">'+st+'</span></td>'+
+    '</tr>';
+  }
+  const ts = b.ts || b.now || '';
+  $('#app').innerHTML =
+    '<div class="card">'+
+      '<div class="ttl"><div class="t"><span class="bar"></span>全天概览</div><span class="meta">'+esc(ts)+'</span></div>'+
+      '<div class="sum">'+
+        '<div class="cell acc"><b>'+fmt(T.sch)+'</b><span>应排</span></div>'+
+        '<div class="cell"><b>'+fmt(T.att)+'</b><span>到岗</span></div>'+
+        '<div class="cell ok"><b>'+fmt(T.ok)+'</b><span>达标</span></div>'+
+        '<div class="cell bad"><b>'+fmt(T.fail)+'</b><span>缺勤</span></div>'+
+      '</div>'+
+      '<div class="tip">到岗率 '+ (T.sch?(T.att/T.sch*100).toFixed(1):0) +'%　·　达标率 '+reach+'%</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="ttl"><div class="t"><span class="bar"></span>分时段明细</div><span class="pill">'+ps.length+' 个时段</span></div>'+
+      '<div style="overflow-x:auto"><table>'+
+        '<thead><tr><th>时段</th><th>应排</th><th>到岗</th><th>缺勤</th><th>单量</th><th>状态</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody>'+
+      '</table></div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="row">'+
+        '<button class="btn" onclick="load(true)">刷新数据</button>'+
+        '<button class="btn ghost" onclick="openCfg()">设置</button>'+
+      '</div>'+
+      '<div class="hint">数据由云端实时计算，与电脑版口径一致<br>最后更新 '+esc(ts)+'</div>'+
+    '</div>';
+}
+
+load();
+// 每 3 分钟自动刷新
+setInterval(()=>load(true), 180000);
+</script>
+</body>
+</html>
