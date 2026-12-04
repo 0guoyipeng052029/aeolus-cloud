@@ -25,8 +25,17 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 # 前端实际使用的字段，其余明细（rows/bySite 等）会让每份快照涨到 240KB，
 # 而这里只需约 2KB，可以把仓库体积增长压到最低。
-PERIOD_FIELDS = ("name", "sch", "att", "fail", "orders", "state")
-TOTAL_FIELDS = ("sch", "att", "ok", "fail")
+#
+# 字段口径（与电脑版引擎一致，不可混用）：
+#   sch  应排 —— 时段排班人数
+#   att  到岗 —— 实际有效出勤
+#   ok   达标 —— 到岗且达到该时段完单/时长门槛
+#   fail 未达标 —— 到岗但未达门槛（**不是缺勤**）
+#   reach 未达产 —— 时段进行中、尚未判定的部分
+#   未到岗 = sch - att（引擎不直接给，由前端算）
+# 恒等关系：att ≈ ok + fail + reach
+PERIOD_FIELDS = ("name", "sch", "att", "ok", "fail", "reach", "orders", "state")
+TOTAL_FIELDS = ("sch", "att", "ok", "fail", "reach")
 
 
 def main() -> int:
@@ -81,8 +90,9 @@ def main() -> int:
     dest.write_bytes(sealed)
 
     print("时段数：%d" % len(periods))
-    print("总览：应排 %s / 到岗 %s / 达标 %s / 缺勤 %s"
-          % (total.get("sch"), total.get("att"), total.get("ok"), total.get("fail")))
+    print("总览：应排 %s / 到岗 %s / 达标 %s / 未达标 %s / 未到岗 %s"
+          % (total.get("sch"), total.get("att"), total.get("ok"), total.get("fail"),
+             max(0, (total.get("sch") or 0) - (total.get("att") or 0))))
     print("明文 %d 字节 → 加密后 %d 字节 → %s" % (len(raw), len(sealed), dest))
     return 0
 
