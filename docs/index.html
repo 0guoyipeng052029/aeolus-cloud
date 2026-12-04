@@ -161,6 +161,9 @@ function render(b){
   const ended   = ps.filter(p => p.state==='ended');
   const sSch = sumOf(started,'sch'), sAtt = sumOf(started,'att');
   const eSch = sumOf(ended,'sch'),   eOk  = sumOf(ended,'ok');
+  // 进行中的时段引擎会把"当前还没跑够单"的人全判为未达标（刚开始时等于全员），
+  // 直接汇总会让总览出现"未达标 127"这种惊吓数字，因此只统计已结束时段。
+  const failEnded = sumOf(ended,'fail');
   const attRate = sSch ? (sAtt/sSch*100).toFixed(1) : '—';
   const okRate  = eSch ? (eOk/eSch*100).toFixed(1) : '—';
   let rows = '';
@@ -203,10 +206,10 @@ function render(b){
         '<div class="cell acc"><b>'+fmt(T.sch)+'</b><span>应排</span></div>'+
         '<div class="cell"><b>'+fmt(T.att)+'</b><span>到岗</span></div>'+
         '<div class="cell ok"><b>'+fmt(T.ok)+'</b><span>达标</span></div>'+
-        '<div class="cell bad"><b>'+fmt(T.fail)+'</b><span>未达标</span></div>'+
+        '<div class="cell bad"><b>'+fmt(failEnded)+'</b><span>未达标</span></div>'+
       '</div>'+
       '<div class="tip">到岗率 '+attRate+'%　·　达标率 '+okRate+'%<br>'+
-        '<span style="font-size:11px">到岗率＝到岗÷已开始时段应排；达标率＝达标÷已结束时段应排（未开始的时段不计入分母）</span></div>'+
+        '<span style="font-size:11px">到岗率＝到岗÷已开始时段应排；达标率与未达标仅统计「已结束」时段（进行中时段尚未判定完，未开始时段不计入分母）</span></div>'+
     '</div>'+
     '<div class="card">'+
       '<div class="ttl"><div class="t"><span class="bar"></span>分时段明细</div><span class="pill">'+ps.length+' 个时段</span></div>'+
