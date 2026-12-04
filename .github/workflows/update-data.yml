@@ -1,0 +1,52 @@
+name: 更新看板数据
+
+on:
+  schedule:
+    # 每 15 分钟跑一次。GitHub 的定时任务在高峰期可能延迟 5-15 分钟。
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          # 必须 3.13：backend/core/*.pyc 由 3.13 编译，
+          # 3.14 加载会报 magic number 错误。
+          python-version: "3.13"
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet requests openpyxl cryptography
+
+      - name: 生成加密快照
+        env:
+          AEOLUS_COOKIE: ${{ secrets.AEOLUS_COOKIE }}
+          PAGE_KEY: ${{ secrets.PAGE_KEY }}
+        run: python scripts/build_data.py
+
+      - name: 提交并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.enc
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "更新看板数据 $(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')"
+            git push
+          fi
