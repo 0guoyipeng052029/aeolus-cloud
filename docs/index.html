@@ -153,9 +153,16 @@ async function load(manual){
 
 function render(b){
   const T = b.total || {};
-  const reach = (T.sch && T.ok != null) ? (T.ok/T.sch*100).toFixed(1) : 0;
-  const attRate = T.sch ? (T.att/T.sch*100).toFixed(1) : 0;
   const ps = b.periods || [];
+  const sumOf = (arr, k) => arr.reduce((a,p)=>a+(p[k]||0),0);
+  // 分母只算"已发生的时段"。若用全天应排（含未开始的夜宵），会把到岗率和达标率
+  // 压到 79%/57% 这种失真水平——这是最容易被判断成"数据不准"的地方。
+  const started = ps.filter(p => p.state==='ended' || p.state==='live');
+  const ended   = ps.filter(p => p.state==='ended');
+  const sSch = sumOf(started,'sch'), sAtt = sumOf(started,'att');
+  const eSch = sumOf(ended,'sch'),   eOk  = sumOf(ended,'ok');
+  const attRate = sSch ? (sAtt/sSch*100).toFixed(1) : '—';
+  const okRate  = eSch ? (eOk/eSch*100).toFixed(1) : '—';
   let rows = '';
   for(const p of ps){
     const st = p.state==='ended'?'已结束':p.state==='live'?'进行中':'未开始';
@@ -198,7 +205,8 @@ function render(b){
         '<div class="cell ok"><b>'+fmt(T.ok)+'</b><span>达标</span></div>'+
         '<div class="cell bad"><b>'+fmt(T.fail)+'</b><span>未达标</span></div>'+
       '</div>'+
-      '<div class="tip">到岗率 '+attRate+'%　·　达标率 '+reach+'%（达标 ÷ 应排）</div>'+
+      '<div class="tip">到岗率 '+attRate+'%　·　达标率 '+okRate+'%<br>'+
+        '<span style="font-size:11px">到岗率＝到岗÷已开始时段应排；达标率＝达标÷已结束时段应排（未开始的时段不计入分母）</span></div>'+
     '</div>'+
     '<div class="card">'+
       '<div class="ttl"><div class="t"><span class="bar"></span>分时段明细</div><span class="pill">'+ps.length+' 个时段</span></div>'+
